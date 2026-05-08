@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق أوقات الصلاة - نور الإيمان</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #0d2818 50%, #1a472a 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideDown 0.8s ease;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            color: #b8d4b8;
+        }
+
+        .location-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .location-selector input {
+            padding: 10px 15px;
+            border: 2px solid #ffd700;
+            border-radius: 25px;
+            background: rgba(255, 215, 0, 0.1);
+            color: #fff;
+            font-size: 1em;
+        }
+
+        .location-selector button {
+            padding: 10px 25px;
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .location-selector button:hover {
+            background: #ffed4e;
+            transform: scale(1.05);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 968px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .prayer-times {
+            background: rgba(255, 215, 0, 0.1);
+            border: 2px solid #ffd700;
+            border-radius: 15px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            animation: fadeInLeft 0.8s ease;
+        }
+
+        .prayer-times h2 {
+            color: #ffd700;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.8em;
+        }
+
+        .prayer-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            margin: 10px 0;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid #ffd700;
+            transition: all 0.3s ease;
+        }
+
+        .prayer-item:hover {
+            background: rgba(255, 215, 0, 0.15);
+            transform: translateX(-5px);
+        }
+
+        .prayer-item.current {
+            background: rgba(255, 215, 0, 0.25);
+            border-left: 4px solid #00ff88;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+        }
+
+        .prayer-name {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .prayer-time {
+            color: #ffd700;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .tasbeeh-section {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid #00ff88;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            animation: fadeInRight 0.8s ease;
+        }
+
+        .tasbeeh-section h2 {
+            color: #00ff88;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .tasbeeh-counter {
+            font-size: 3.5em;
+            color: #ffd700;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+        }
+
+        .tasbeeh-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .tasbeeh-buttons button {
+            padding: 15px 30px;
+            background: #00ff88;
+            color: #1a472a;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+        }
+
+        .tasbeeh-buttons button:hover {
+            background: #00ffaa;
+            transform: scale(1.05);
+        }
+
+        .tasbeeh-buttons button:active {
+            transform: scale(0.95);
+        }
+
+        .tasbeeh-texts {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .tasbeeh-text {
+            padding: 12px;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .tasbeeh-text:hover {
+            background: rgba(0, 255, 136, 0.25);
+            border-color: #00ff88;
+        }
+
+        .stories-section {
+            background: rgba(100, 150, 255, 0.1);
+            border: 2px solid #6496ff;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .stories-section h2 {
+            color: #6496ff;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        .stories-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .story-card {
+            background: rgba(100, 150, 255, 0.15);
+            border: 2px solid #6496ff;
+            border-radius: 10px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .story-card:hover {
+            background: rgba(100, 150, 255, 0.25);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(100, 150, 255, 0.3);
+        }
+
+        .story-card h3 {
+            color: #6496ff;
+            margin-bottom: 10px;
+            font-size: 1.3em;
+        }
+
+        .story-card p {
+            color: #b8d4b8;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .story-card .story-category {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #6496ff;
+            color: #1a472a;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1a472a 0%, #0d2818 100%);
+            border: 2px solid #6496ff;
+            border-radius: 15px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-content h3 {
+            color: #6496ff;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .modal-content p {
+            color: #b8d4b8;
+            line-height: 1.8;
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: #ffd700;
+            color: #1a472a;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .close-modal:hover {
+            background: #ffed4e;
+            transform: scale(1.1);
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #00ff88;
+            color: #1a472a;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            animation: slideDown 0.5s ease;
+            z-index: 2000;
+        }
+
+        .time-display {
+            text-align: center;
+            font-size: 2em;
+            color: #ffd700;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .current-location {
+            text-align: center;
+            color: #b8d4b8;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🕌 نور الإيمان</h1>
+            <p>تطبيق أوقات الصلاة الإسلامي الشامل</p>
+        </header>
+
+        <div class="location-selector">
+            <input type="text" id="cityInput" placeholder="أدخل اسم المدينة (بالعربية أو الإنجليزية)" value="القاهرة">
+            <button onclick="updateLocation()">تحديث الموقع</button>
+            <button onclick="useCurrentLocation()">موقعي الحالي</button>
+        </div>
+
+        <div class="current-location" id="currentLocation">القاهرة - مصر</div>
+        <div class="time-display" id="currentTime"></div>
+
+        <div class="main-content">
+            <div class="prayer-times" id="prayerTimesContainer">
+                <h2>⏰ أوقات الصلاة</h2>
+                <div id="prayersList"></div>
+            </div>
+
+            <div class="tasbeeh-section">
+                <h2>🌙 التسبيح</h2>
+                <div class="tasbeeh-counter" id="tasbeehCounter">0</div>
+                <div class="tasbeeh-texts">
+                    <div class="tasbeeh-text" onclick="selectTasbeeh('سبحان الله')">سبحان الله</div>
+                    <div class="tasbeeh-text" onclick="selectTasbeeh('الحمد لله')">الحمد لله</div>
+                    <div class="tasbeeh-text" onclick="selectTasbeeh('لا إله إلا الله')">لا إله إلا الله</div>
+                    <div class="tasbeeh-text" onclick="selectTasbeeh('الله أكبر')">الله أكبر</div>
+                </div>
+                <div class="tasbeeh-buttons">
+                    <button onclick="incrementTasbeeh()">+1</button>
+                    <button onclick="incrementTasbeeh(10)">+10</button>
+                    <button onclick="resetTasbeeh()">إعادة تعيين</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="stories-section">
+            <h2>📖 قصص إسلامية ملهمة</h2>
+            <div class="stories-container" id="storiesContainer"></div>
+        </div>
+    </div>
+
+    <div class="modal" id="storyModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeModal()">✕</button>
+            <h3 id="storyTitle"></h3>
+            <p id="storyContent"></p>
+        </div>
+    </div>
+
+    <script>
+        // Islamic Stories Database
+        const stories = [
+            {
+                title: "قصة أسامة بن زيد",
+                category: "الصحابة",
+                preview: "قصة حب رسول الله للصحابي الجليل أسامة بن زيد...",
+                content: "أسامة بن زيد كان من أحب الناس إلى رسول الله ﷺ، وكان يُلقب بـ 'حب رسول الله'. وقد روى عن النبي ﷺ أنه قال: 'أحب الناس إليّ أسامة'. كان أسامة ذا شجاعة وإقدام عظيم، فقاد الجيوش وهو لا يزال شاباً. وبعد وفاة والده زيد بن حارثة، ضمه رسول الله ﷺ إلى قلبه ورعاه بعطفه واهتمامه. ومن مواقفه العظيمة أنه حين طُعن يوم اليمامة، جاء إلى أبي بكر الصديق وقال له: يا خليفة رسول الله، إن رسول الله ﷺ كان يأمرني أن أغزو، وإني أستأذنك في الغزو. فأذن له أبو بكر، فغزا وفتح الله عليه."
+            },
+            {
+                title: "قصة الرجل الذي ترك الدنيا",
+                category: "التوبة",
+                preview: "رجل غني ترك كل شيء لله...",
+                content: "كان هناك رجل غني جداً، لديه مال كثير وعقارات ومحلات تجارية. لكنه في يوم من الأيام سمع آية من القرآن الكريم تهزه من الداخل: {يَا أَيُّهَا الَّذِينَ آمَنُوا إِنَّ أَكْثَرَ الْأَحْبَارِ وَالرُّهْبَانِ لَيَأْكُلُونَ أَمْوَالَ النَّاسِ بِالْبَاطِلِ}. فبدأ يفكر في حياته وعن ماذا تركه جزاء محبته للدنيا. قرر أن يبيع كل أملاكه ويتصدق به على الفقراء والمساكين. بعد ذلك عاش حياة بسيطة لكنها مليئة بالسعادة والراحة النفسية. قال: كنت أبحث عن السعادة في الدنيا، لكنني وجدتها في قربي من الله."
+            },
+            {
+                title: "قصة أم سلمة زوج النبي",
+                category: "نساء مؤمنات",
+                preview: "زوجة النبي التي صبرت على الابتلاء...",
+                content: "أم سلمة رضي الله عنها كانت من أفضل أمهات المؤمنين. حزنت على وفاة زوجها الأول أبي سلمة، وجاءت إلى رسول الله ﷺ وقالت: يا رسول الله، ما أصبت أحداً أفضل من أبي سلمة. فعلمها رسول الله ﷺ دعاءً قالت: 'ما قلت الدعاء الذي علمنيه رسول الله إلا رزقني الله خيراً من أبي سلمة: نفسه صلى الله عليه وسلم'. حين تزوجها رسول الله ﷺ، كانت امرأة ذكية وعاقلة. لما حدثت قضية الحديبية، وأشار عليه عمر رضي الله عنه برأي لم يقبله ﷺ، وضاق الناس ذرعاً، جاءت أم سلمة إلى رسول الله وقالت: يا نبي الله، أخرج فتكلم بلا كلام، فخرج وأمر أصحابه فحلقوا وتطيبوا. وكانت حكمتها سبباً في استقامة الموقف."
+            },
+            {
+                title: "قصة الغلام والملك",
+                category: "معجزات",
+                preview: "غلام آمن بالله وتحدى الملك الكافر...",
+                content: "في قصة سورة الكهف، كان هناك غلام صغير لديه إيمان قوي جداً. كان يسكن في مدينة بها ملك ظالم لا يؤمن بالله. هذا الغلام كان يعلم أن ربه واحد، وأن المعجزات تحدث بأمره. عندما علم الملك بأن هناك غلاماً يدعو إلى التوحيد، أراد أن يقتله. لكن الله أنقذ الغلام وآمن معه فئة من الناس. الغلام قال: 'فآمنوا وأمرناهم بالمعروف وأن لا يعملوا بالمنكر'. هذا يعلمنا أن الإيمان الحقيقي لا يخاف من أحد إلا الله، وأن الفرد الواحد لو كان إيمانه قوياً، يمكنه أن يغير مسار أمة."
+            },
+            {
+                title: "قصة أصحاب الكهف",
+                category: "الحفظ الإلهي",
+                preview: "فتية آمنوا فحفظهم الله في الكهف...",
+                content: "أصحاب الكهف كانوا فتية آمنوا بربهم في زمن كان فيه الكفر والشرك يسيطران على المدينة. خافوا على دينهم من قومهم، فهربوا إلى كهف في الجبل وتوكلوا على الله. دعاهم الله بدعاء جميل: {رَبَّنَا آتِنَا مِن لَّدُنكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا}. فحفظهم الله في النوم ثلاثمائة سنة وتسع سنين. عندما استيقظوا، أرسلوا أحدهم ليشتري الطعام بنقود من عصرهم القديم. لما ظهرت تلك النقود، عرف أهل المدينة أنهم استيقظوا بعد مئات السنين. هذه القصة تعلمنا قوة الإيمان بالله والتوكل عليه."
+            },
+            {
+                title: "قصة البراء بن مالك",
+                category: "الشجاعة",
+                preview: "صحابي قاتل في سبيل الله بشجاعة...",
+                content: "البراء بن مالك كان من الصحابة الشجعان الذين قاتلوا في سبيل الله. كان يتمتع بشجاعة منقطعة النظير. في إحدى الغزوات، عندما كان المسلمون في موقف حرج جداً، قفز البراء من فوق جدار عالي وحده ليدخل حصن العدو. كسر الحصار وفتح الطريق للمسلمين. قال رسول الله ﷺ عنه: 'ما أحب أن أكون مكان البراء في ذلك الموقف'. كان البراء مثالاً للشهامة والإقدام في سبيل الله. استمر في الجهاد حتى آخر عمره، وترك إرثاً عظيماً من الشجاعة والتضحية."
+            }
+        ];
+
+        // Prayer Times Data
+        const prayers = ['الفجر', 'الشروق', 'الظهر', 'العصر', 'المغرب', 'العشاء'];
+        let currentCity = 'القاهرة';
+        let tasbeehCounter = 0;
+        let selectedTasbeeh = 'سبحان الله';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            updatePrayerTimes();
+            loadStories();
+            updateClock();
+            setInterval(updateClock, 1000);
+            setInterval(checkPrayerTime, 60000);
+        });
+
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('currentTime').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        function generatePrayerTimes() {
+            const times = {};
+            const baseHour = 5;
+            times['الفجر'] = `${baseHour}:30`;
+            times['الشروق'] = `${baseHour + 1}:45`;
+            times['الظهر'] = `${12}:30`;
+            times['العصر'] = `${16}:00`;
+            times['المغرب'] = `${18}:45`;
+            times['العشاء'] = `${20}:15`;
+            return times;
+        }
+
+        function updatePrayerTimes() {
+            const times = generatePrayerTimes();
+            let html = '';
+            const now = new Date();
+            const currentHour = now.getHours();
+            const currentMinute = now.getMinutes();
+            const currentTimeInMinutes = currentHour * 60 + currentMinute;
+
+            for (let prayer of prayers) {
+                const [hour, minute] = times[prayer].split(':');
+                const prayerTimeInMinutes = parseInt(hour) * 60 + parseInt(minute);
+                const isCurrent = Math.abs(prayerTimeInMinutes - currentTimeInMinutes) < 60;
+                
+                html += `
+                    <div class="prayer-item ${isCurrent ? 'current' : ''}">
+                        <span class="prayer-name">${prayer}</span>
+                        <span class="prayer-time">${times[prayer]}</span>
+                    </div>
+                `;
+            }
+            document.getElementById('prayersList').innerHTML = html;
+        }
+
+        function loadStories() {
+            let html = '';
+            for (let story of stories) {
+                html += `
+                    <div class="story-card" onclick="openModal('${story.title}', \`${story.content}\`)">
+                        <h3>${story.title}</h3>
+                        <p>${story.preview}</p>
+                        <span class="story-category">${story.category}</span>
+                    </div>
+                `;
+            }
+            document.getElementById('storiesContainer').innerHTML = html;
+        }
+
+        function openModal(title, content) {
+            document.getElementById('storyTitle').textContent = title;
+            document.getElementById('storyContent').textContent = content;
+            document.getElementById('storyModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('storyModal').classList.remove('active');
+        }
+
+        function incrementTasbeeh(amount = 1) {
+            tasbeehCounter += amount;
+            document.getElementById('tasbeehCounter').textContent = tasbeehCounter;
+            
+            if (tasbeehCounter % 100 === 0) {
+                showNotification(`🎉 لقد وصلت إلى ${tasbeehCounter} تسبيحة!`);
+            }
+        }
+
+        function resetTasbeeh() {
+            tasbeehCounter = 0;
+            document.getElementById('tasbeehCounter').textContent = '0';
+        }
+
+        function selectTasbeeh(text) {
+            selectedTasbeeh = text;
+            showNotification(`✨ ${text}`);
+        }
+
+        function showNotification(message) {
+            const notif = document.createElement('div');
+            notif.className = 'notification';
+            notif.textContent = message;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.remove(), 3000);
+        }
+
+        function updateLocation() {
+            const city = document.getElementById('cityInput').value;
+            if (city.trim()) {
+                currentCity = city;
+                document.getElementById('currentLocation').textContent = `${city} - تم التحديث`;
+                updatePrayerTimes();
+                showNotification(`تم تحديث الموقع إلى ${city}`);
+            }
+        }
+
+        function useCurrentLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(function(position) {
+                    // في التطبيق الحقيقي، ستحتاج إلى API لتحويل الإحداثيات إلى اسم مدينة
+                    showNotification('تم الحصول على موقعك الحالي');
+                }, function(error) {
+                    showNotification('تعذر الحصول على موقعك');
+                });
+            }
+        }
+
+        function checkPrayerTime() {
+            updatePrayerTimes();
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('storyModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === '+' || e.key === '=') {
+                incrementTasbeeh();
+            }
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>
